@@ -77,8 +77,7 @@ export default function EarthGlobe({
     })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.12
+    renderer.toneMapping = THREE.NoToneMapping
 
     const maps = createEarthMaps()
     const texture = new THREE.CanvasTexture(maps.color)
@@ -87,17 +86,7 @@ export default function EarthGlobe({
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
     bumpTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
     const geometry = new THREE.SphereGeometry(1, 192, 192)
-    const material = new THREE.MeshPhysicalMaterial({
-      map: texture,
-      bumpMap: bumpTexture,
-      bumpScale: 0.035,
-      roughness: 0.46,
-      metalness: 0.12,
-      clearcoat: 0.62,
-      clearcoatRoughness: 0.22,
-      sheen: 0.18,
-      sheenColor: new THREE.Color(0x8d60a7),
-    })
+    const material = new THREE.MeshBasicMaterial({ map: texture })
     const earth = new THREE.Mesh(geometry, material)
     earth.rotation.set(rotation.current.x, rotation.current.y, 0)
     scene.add(earth)
@@ -109,7 +98,7 @@ export default function EarthGlobe({
     const boundaryGeometry = new LineSegmentsGeometry()
     boundaryGeometry.setPositions(createAdminBoundaryPositions())
     const boundaryMaterial = new LineMaterial({
-      color: 0x6b4a14,
+      color: 0x0b0b52,
       linewidth: 0.9,
       transparent: true,
       opacity: 0,
@@ -119,16 +108,6 @@ export default function EarthGlobe({
     boundaryLines.renderOrder = 4
     earth.add(boundaryLines)
 
-    const rim = new THREE.Mesh(
-      new THREE.SphereGeometry(1.016, 128, 128),
-      new THREE.MeshBasicMaterial({
-        color: 0xe2b65b,
-        side: THREE.BackSide,
-        transparent: true,
-        opacity: 0.82,
-      }),
-    )
-    earth.add(rim)
 
     scene.add(new THREE.HemisphereLight(0xead8ff, 0x09030f, 1.25))
     const keyLight = new THREE.DirectionalLight(0xffe5a2, 3.15)
@@ -189,8 +168,6 @@ export default function EarthGlobe({
       bumpTexture.dispose()
       boundaryGeometry.dispose()
       boundaryMaterial.dispose()
-      rim.geometry.dispose()
-      rim.material.dispose()
       glow.dispose()
       three.current = null
       renderer.dispose()
@@ -323,8 +300,6 @@ export default function EarthGlobe({
           −
         </button>
       </div>
-      <div className="globe-orbit orbit-one" />
-      <div className="globe-orbit orbit-two" />
       <div
         className="earth-control"
         role="img"
@@ -336,13 +311,6 @@ export default function EarthGlobe({
         onWheel={zoomWithWheel}
       >
         <canvas ref={canvasRef} className="earth-canvas" />
-      </div>
-      <div className="globe-caption">
-        <span className="drag-icon">↔</span>
-        <div>
-          <strong>Explore the world</strong>
-          <span>Click and drag to rotate</span>
-        </div>
       </div>
     </div>
   )

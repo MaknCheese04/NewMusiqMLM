@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import Screen from "./Screen"
 import Icon from "../Icon"
 import SongItem from "../SongItem"
@@ -46,7 +47,8 @@ function HumButton({ onResult }) {
 export default function SearchScreen() {
   const api = useApi()
   const [mode, setMode] = useState("songs")
-  const [q, setQ] = useState("")
+  const [params] = useSearchParams()
+  const [q, setQ] = useState(params.get("q") || "")
   const [res, setRes] = useState(null)
   const [busy, setBusy] = useState(false)
 

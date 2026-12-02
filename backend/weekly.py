@@ -107,11 +107,12 @@ async def ask_llm(region: str, region_key: str = "") -> dict:
     }
 
 
-async def weekly_lists(region_key: str, label: str) -> dict:
+BUILDING = "Building this week's lists for this place. This takes about a minute."
+_tasks: dict = {}
+
+
+async def _build(region_key: str, label: str) -> dict | None:
     wk = week_id()
-    doc = await db.region_weekly.find_one({"region_key": region_key}, {"_id": 0})
-    if doc and doc.get("week") == wk:
-        return doc
     lock = _locks.setdefault(region_key, asyncio.Lock())
     async with lock:
         doc = await db.region_weekly.find_one({"region_key": region_key}, {"_id": 0})
@@ -122,12 +123,28 @@ async def weekly_lists(region_key: str, label: str) -> dict:
         except Exception:
             data = None
         if not data or not data["top_songs"]:
-            if doc:
-                return doc
-            raise HTTPException(502, "This week's lists aren't ready yet. Please try again in a moment.")
+            return doc
         doc = {"region_key": region_key, "week": wk, "updated_at": datetime.now(timezone.utc).isoformat(), **data}
         await db.region_weekly.update_one({"region_key": region_key}, {"$set": doc}, upsert=True)
         return doc
+
+
+async def weekly_lists(region_key: str, label: str, wait: float = 40) -> dict:
+    doc = await db.region_weekly.find_one({"region_key": region_key}, {"_id": 0})
+    if doc and doc.get("week") == week_id():
+        return doc
+    task = _tasks.get(region_key)
+    if not task or task.done():
+        task = _tasks[region_key] = asyncio.create_task(_build(region_key, label))
+    if doc:
+        return doc
+    try:
+        result = await asyncio.wait_for(asyncio.shield(task), wait)
+    except asyncio.TimeoutError:
+        raise HTTPException(503, BUILDING)
+    if not result:
+        raise HTTPException(502, "This week's lists aren't ready yet. Please try again in a moment.")
+    return result
 
 
 def youtube_search(query: str) -> dict | None:

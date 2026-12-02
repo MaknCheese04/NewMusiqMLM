@@ -26,7 +26,7 @@ async def main():
         async with sem:
             for attempt in range(3):
                 try:
-                    doc = await weekly_lists(f"US:{st}", f"{st}, United States")
+                    doc = await weekly_lists(f"US:{st}", f"{st}, United States", wait=600)
                     print(st, len(doc["top_songs"]), flush=True)
                     return
                 except Exception as e:

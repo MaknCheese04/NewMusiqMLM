@@ -25,6 +25,7 @@ try:
     from backend.features import features_router
     from backend.weekly import weekly_router
     from backend.login import login_router
+    from backend.messages import messages_router
 except ModuleNotFoundError:
     from deps import PLANS, client, db, plan_level, require_level
     from clerk_auth import clerk_router, require_user
@@ -36,6 +37,7 @@ except ModuleNotFoundError:
     from features import features_router
     from weekly import weekly_router
     from login import login_router
+    from messages import messages_router
 
 logger = logging.getLogger("newmusiq")
 logging.basicConfig(level=logging.INFO)
@@ -75,10 +77,13 @@ class Comment(BaseModel):
     message: str
     created_at: str
     pending: bool
+    parent_id: Optional[str] = None
+    reply_to: Optional[str] = None
 
 
 class CommentIn(BaseModel):
     message: str = Field(min_length=1, max_length=600)
+    parent_id: Optional[str] = Field(default=None, max_length=64)
 
 
 def profile_out(doc: Optional[dict], user_id: str) -> Profile:
@@ -105,7 +110,8 @@ def profile_out(doc: Optional[dict], user_id: str) -> Profile:
 
 def comment_out(doc: dict) -> Comment:
     return Comment(id=doc["id"], display_name=doc["display_name"], message=doc["message"],
-                   created_at=doc["created_at"], pending=doc["status"] == "pending")
+                   created_at=doc["created_at"], pending=doc["status"] == "pending",
+                   parent_id=doc.get("parent_id"), reply_to=doc.get("reply_to"))
 
 
 @api_router.get("/")
@@ -228,6 +234,11 @@ async def create_comment(body: CommentIn, profile: dict = Depends(require_level(
         "display_name": profile.get("username") or profile.get("display_name") or "Listener",
         "message": message, "track_key": TRACK_KEY, "status": "pending", "created_at": now_iso(),
     }
+    if body.parent_id:
+        parent = await db.comments.find_one({"id": body.parent_id, "status": "approved"}, {"_id": 0, "user_id": 1, "display_name": 1})
+        if not parent:
+            raise HTTPException(status_code=404, detail="That comment is no longer available.")
+        doc.update(parent_id=body.parent_id, parent_user_id=parent["user_id"], reply_to=parent["display_name"])
     await db.comments.insert_one(doc)
     return comment_out(doc)
 
@@ -275,6 +286,7 @@ app.include_router(weekly_router)
 app.include_router(payments_router)
 app.include_router(clerk_router)
 app.include_router(login_router)
+app.include_router(messages_router)
 
 app.add_middleware(
     CORSMiddleware,

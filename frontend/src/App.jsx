@@ -14,6 +14,7 @@ import UploadScreen from "@/components/screens/UploadScreen"
 import SettingsScreen from "@/components/screens/SettingsScreen"
 import AdminScreen from "@/components/screens/AdminScreen"
 import ContactScreen from "@/components/screens/ContactScreen"
+import MessagesScreen from "@/components/screens/MessagesScreen"
 import { ProfileProvider, useProfile } from "@/lib/profile"
 import { RememberGuard } from "@/lib/remember"
 
@@ -62,7 +63,7 @@ function Home() {
 }
 
 const SCREENS = [["search", SearchScreen], ["profile", ProfileScreen], ["studio", StudioScreen], ["studio/upload", UploadScreen],
-  ["settings", SettingsScreen], ["admin", AdminScreen], ["contact", ContactScreen]]
+  ["settings", SettingsScreen], ["admin", AdminScreen], ["contact", ContactScreen], ["messages", MessagesScreen]]
 
 function SubscribeRoute() {
   const { profile } = useProfile()
