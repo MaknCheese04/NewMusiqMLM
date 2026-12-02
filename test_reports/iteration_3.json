@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 3 (homepage redesign + messages/replies). Backend: new pytest file test_iter7_messages_replies.py, 14/14 passed (auth 401s, user search, send/read/unread flow, validation 400/404/422, photo, comment reply parent_id + 404 for unknown/pending parent, standard plan 403 + unread=0). Frontend (desktop 1920x1080 + mobile 390x844): Home left panel (avatar/name/plan, WORLDWIDE, 3 genres/3 songs/4 artists) OK; genre tile -> playlist overlay, song tile -> YouTube iframe, See all overview/songs, region-back, region-close, Escape all OK; globe search 'Tex' -> Places 'Texas, United States' + 4 song rows, place click -> TEXAS with Texas lists + Back to worldwide OK, song row -> video dock, See all -> /search?q=Tex prefilled; clicking globe canvas selected BRAZIL; bottom icons + all side-nav links route correctly with correct side-screen-title; sidebar-profile -> /profile; Messages: tabs, user search @newbie, send bubble, thread list update, replies tab shows newbie reply; unread badge shows 1 for newbie and clears after opening convo; standard plan shows messages-upgrade card; Pro comment Reply button works; playlist create modal works (desktop+mobile); sign-in (username form + ticket), sign-up page, session persists after reload. Found 1 functional UI bug (reply indicator/Cancel invisible) and several layout issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "deps.require_level (messages endpoints, POST /api/comments)", "issue": "require_level only checks plan, not profile.completed; a paid user without completed profile can hit messages endpoints (find_user requires completed for the target, but not for the caller)."},
+      {"endpoint": "POST /api/comments (parent_id)", "issue": "User can reply to their own comment; that reply then appears in their own 'Comment replies' list. Consider rejecting or skipping parent_user_id == user_id."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ListenerComments reply indicator", "issue": "'Replying to @name' text and the Cancel button are rendered inside <label htmlFor='listener-feedback'>, which styles.css (.feedback-form label, ~line 1753) makes visually hidden (1px clip). So after clicking Reply the user sees no indication they are replying and cannot click Cancel (Playwright: element intercepted by comment-form/textarea). Move the reply banner + Cancel outside the sr-only label.", "selector": "[data-testid='comment-reply-cancel']", "priority": "HIGH"},
+      {"component": "Modals inside screens (playlist-modal and any .modal-backdrop under .screen)", "issue": ".screen has a computed transform (matrix(1,0,0,1,0,0), from its enter animation) which makes the position:fixed .modal-backdrop relative to the screen card instead of the viewport. Desktop: backdrop only covers the dark card (sidebar/player not dimmed). Mobile 390: modal is centered inside the very tall card -> appears at y~457, Name input and Create/Cancel buttons are under the fixed player bar/bottom icon bar and off-screen; user has to scroll. Fix: render modal via createPortal(document.body) or drop transform from .screen animation (opacity only / no fill-mode).", "selector": "[data-testid='playlist-modal']", "priority": "MEDIUM"},
+      {"component": "VideoView (RegionPopup)", "issue": "Opening a song tile video did not pause the demo 'Golden Moon' player (play/pause button still aria-label 'Pause', time kept advancing) -> two audio sources. Effect only pauses when player.isPlaying; the demo release state seems separate. (Video dock from globe search did pause it.)", "selector": "[data-testid='region-video-iframe']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home desktop 1920x1080", "issues": ["Left panel bottom icons (nav-icon-*) are at y=1069-1115, below the fold; the side panel must be scrolled to reach them on home. Design shows them pinned at bottom - shrink tiles or make only .side-middle scroll so the icon bar stays visible."]},
+      {"screen": "Messages conversation", "issues": ["messages-input is only ~16-21px tall with no vertical padding (text cramped) and the Send button is a full-width bar below it; on both desktop and mobile. Give input a normal height (~44px) and place Send inline."]},
+      {"screen": "Mobile 390x844 navigation", "issues": ["Route change keeps the previous scroll position (scrollY 628 -> 684 after tapping Messages icon), so user lands mid-page on the side-nav instead of the screen card top. Add scroll-to-top on pathname change.", "Fixed player bar (y 668-762) + bottom icon bar overlap ~180px of content; on home it covers the WORLDWIDE rule/first tiles until scrolling - acceptable but consider extra padding."]},
+      {"screen": "Home globe", "issues": ["After 'Back to worldwide' the globe stays zoomed on the previous place and the search input keeps 'Texas'.", "Central America (Guatemala, Belize, Honduras...) is colored orange like South America while Mexico is teal - verify intended."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter7_messages_replies.py", "/app/test_reports/pytest/iter7.xml"],
+  "action_items": [
+    "ListenerComments: move 'Replying to @x' + Cancel out of the sr-only <label> so it is visible/clickable",
+    "Render modals (playlist modal etc.) via portal to document.body or remove transform on .screen so fixed backdrop covers the viewport; check mobile placement",
+    "Desktop home: keep bottom 3 icons visible at 1080p height without scrolling the sidebar",
+    "Messages compose input: proper height/padding, inline Send button",
+    "Mobile: scroll to top on route change",
+    "Optional: pause demo player when RegionPopup VideoView opens; reset globe/search text on 'Back to worldwide'"
+  ],
+  "critical_code_review_comments": [
+    "styles.css .feedback-form label is sr-only - any interactive content placed inside it is unusable (ListenerComments.jsx line ~93)",
+    "deps.require_level does not enforce completed profile",
+    "MessagesScreen Conversation polls every 6s and marks messages read on GET - fine, but send() does not check r.ok; a 403/400 response JSON would be appended as a bubble ({detail}) unless useApi throws on non-2xx - verify useApi behaviour",
+    "useUnread polls /messages/unread every 30s and on every pathname change for all plans (standard returns 0) - harmless but wasteful"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter7_messages_replies.py"],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "~88% (core flows pass; reply-cancel invisible, modal positioning, layout issues)"},
+  "test_credentials": "alexmorgan (listener+clerk_test@example.com / Test-pass-12345!, artist+admin); newbie (newbie+clerk_test@example.com, plan pro - restored after setting standard for gating test)",
+  "seed_data_creation": "Created and deleted by id: test messages (pytest + 'TEST_ui hello newbie'), TEST_ reply/parent comments, playlist 'TEST_iter7 PL' (newbie). Navigation to Brazil/Texas added visit counts to alexmorgan/newbie 'Most visited places' (side effect of browsing, not reverted). newbie plan temporarily standard, restored to pro.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login headless via /sign-in username form (alexmorgan / Test-pass-12345!) or ticket from scripts/clerk_test_user.py. Globe canvas has no data-testid (earth-control not present); clicking (1330,560) at 1920x1080 selects Brazil. Pre-existing thread alexmorgan<->newbie 'Hey! Loved your playlist' and approved reply 'Agreed!' (id 966aaa1e...) must remain. Retest: comment-reply-cancel visibility, playlist modal placement on mobile, bottom icons visibility at 1080p, messages input height, mobile scroll reset."
+}
