@@ -46,7 +46,7 @@
 .player-sidebar {
   gap: 0;
   padding: 44px clamp(26px, 2.8vw, 56px) 26px;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--nm-ink);
   border-right: 0;
   scrollbar-width: thin;
@@ -82,7 +82,7 @@
 .side-profile strong { overflow: hidden; color: var(--nm-yellow); font: 500 24px/1.1 var(--nm-ui); text-overflow: ellipsis; white-space: nowrap; }
 .side-profile em { color: #9b97a3; font: 400 15px var(--nm-ui); font-style: normal; }
 .side-line { flex: 0 0 1px; width: 100%; background: rgb(232 226 200 / 70%); }
-.side-middle { flex: 1; padding: 26px 0 22px; }
+.side-middle { flex: 1; min-height: 0; padding: 26px 4px 22px 0; overflow-y: auto; scrollbar-width: thin; }
 .side-icons { display: flex; justify-content: center; gap: clamp(36px, 4vw, 64px); padding-top: 22px; }
 .side-icons a { position: relative; display: grid; place-items: center; width: 46px; height: 46px; color: var(--nm-cream); border-radius: 50%; transition: color 180ms ease, transform 180ms ease, background-color 180ms ease; }
 .side-icons a:hover { color: var(--nm-yellow); transform: translateY(-2px); }
@@ -171,7 +171,7 @@
 .screen {
   position: relative; z-index: 1; margin: 28px clamp(14px, 2.6vw, 44px) 128px; padding: clamp(24px, 3vw, 44px);
   color: var(--nm-cream); background: var(--nm-ink); border-radius: 26px; box-shadow: 0 30px 70px rgb(15 13 20 / 30%);
-  max-height: calc(100dvh - 156px); animation: plans-in 260ms ease both;
+  max-height: calc(100dvh - 156px); animation: nm-fade 260ms ease;
 }
 .screen-head h1 { font-size: clamp(30px, 3.4vw, 46px); }
 .screen-head .player-kicker, .screen .player-kicker { color: var(--nm-yellow); }
@@ -231,5 +231,8 @@
   .msg-threads { padding-right: 0; border-right: 0; }
   .player-bottom-bar { position: fixed !important; right: 8px !important; bottom: 68px !important; left: 8px !important; z-index: 55; }
   .screen-head { flex-wrap: wrap; }
-  .side-middle { padding-bottom: 190px; }
+  .side-middle { padding-bottom: 190px; overflow: visible; }
 }
+@keyframes nm-fade { from { opacity: 0; } to { opacity: 1; } }
+.comment-replying { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--nm-teal); font-size: 14px; }
+.comment-replying .text-link { height: auto; margin: 0; padding: 0; font-size: 13px; }

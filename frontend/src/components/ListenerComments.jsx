@@ -90,9 +90,13 @@ function CommentsRoom() {
         ))}
       </div>
       <form className="feedback-form" onSubmit={submit} data-testid="comment-form">
-        <label htmlFor="listener-feedback">
-          {replyTo ? <>Replying to @{replyTo.display_name} <button type="button" className="text-link" onClick={() => setReplyTo(null)} data-testid="comment-reply-cancel">Cancel</button></> : "Join the conversation"}
-        </label>
+        <label htmlFor="listener-feedback">{replyTo ? `Reply to ${replyTo.display_name}` : "Join the conversation"}</label>
+        {replyTo && (
+          <p className="comment-replying" data-testid="comment-replying">
+            Replying to @{replyTo.display_name}
+            <button type="button" className="text-link" onClick={() => setReplyTo(null)} data-testid="comment-reply-cancel">Cancel</button>
+          </p>
+        )}
         <div className="comment-composer">
           <textarea id="listener-feedback" name="feedback" maxLength={600} rows={1} placeholder="Add your feedback..."
             value={feedback} data-testid="comment-input" onChange={(e) => { setFeedback(e.target.value); setStatus("") }} />

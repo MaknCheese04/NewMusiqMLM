@@ -95,3 +95,11 @@ User choices: real accounts (sign up / log in), land on the existing home page a
 - weekly.py: gpt-5.5 with prompt requiring ~2/3 home-grown artists + ~1/3 current local favourites, Wikipedia "Singers/Rappers/Musical groups/Musicians from {state}" names as grounding, user heritage genres as context, avoid list of songs used elsewhere this week; post-filter MAX_SHARED=1, 25 asked -> top 15. Each song has local_tie shown in popup.
 - All 50 US states rebuilt (scripts/rebuild_states.py, add --reset to wipe) + dedupe pass: zero songs shared between states (11-15 songs each).
 - Wordmark font: Pacifico -> Fraunces 850, SOFT 0, WONK 1 (sharp ITC Benguiat Bold lookalike) for .wordmark/.player-wordmark.
+
+## 2026-12 SemiFinal redesign
+- New layout: dark left panel (Sidebar.jsx: profile, LocationPanel on "/" or NavPanel title+links on other routes, bottom icons Messages/Studio/Settings with unread badge), cream main area with ring decor, coral "Search the Globe" pill (GlobeSearch: places via suggestPlaces + songs/artists dropdown + See all -> /search?q=), flat continent-colored globe (earthMaps continentColor, MeshBasicMaterial).
+- RegionProvider (lib/region.jsx) holds selected region (default Worldwide) + detail stack; RegionDetail overlay (RegionPopup.jsx) for overview/songs/playlist/heritage/video.
+- Other screens render as dark rounded cards (theme.css). Fonts: Poller One (Broadway lookalike) for headings; Rocketeers placeholder = Yanone Kaffeesatz until the user uploads the font file (@font-face "Rocketeers" in theme.css).
+- Private messages (backend/messages.py, Pro+): /api/messages/threads|users|with/{username}|unread, /api/me/comment-replies, /api/users/{u}/photo. Comments support parent_id replies.
+- weekly.py: returns 503 "Building..." after 40s while generation continues in background; stale lists served while refreshing.
+- Open findings (iteration_3): region video does not pause the demo release player; messages input cramped/Send full width; mobile keeps scroll on route change; globe stays zoomed after Back to worldwide; require_level does not check profile completed; users can reply to own comments.
