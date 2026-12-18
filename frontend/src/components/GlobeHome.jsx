@@ -5,7 +5,8 @@ import { findRegion, findStateLocation } from "@/lib/regions"
 import { useRegion } from "@/lib/region"
 import GlobeSearch from "./GlobeSearch"
 import EarthGlobe from "./EarthGlobe"
-import RegionDetail from "./RegionPopup"
+import LocationPanel from "./LocationPanel"
+import { SideSlot } from "@/lib/slot"
 import WelcomeTour from "./WelcomeTour"
 
 export default function GlobeHome() {
@@ -21,19 +22,18 @@ export default function GlobeHome() {
       if (loc) setGlobeLocation({ ...loc, key: Date.now() })
       setRegion({ country: st.focus.country, state: st.focus.state || "" })
     }
-    if (st.openPlayer) setTimeout(() => window.dispatchEvent(new Event("nm-open-player")), 300)
     navigate(".", { replace: true, state: null })
   }, [location.state, navigate, setRegion])
 
   return (
     <div className="home-main" data-testid="home-main">
+      <SideSlot><LocationPanel /></SideSlot>
       <header className="player-header">
         <GlobeSearch onLocate={setGlobeLocation} />
       </header>
       <div className="player-content">
         <EarthGlobe targetLocation={globeLocation}
           onRegionClick={({ lat, lon }) => { const r = findRegion(lon, lat); if (r) setRegion(r) }} />
-        <RegionDetail />
       </div>
       <WelcomeTour />
     </div>

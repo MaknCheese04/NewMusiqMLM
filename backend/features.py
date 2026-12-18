@@ -73,10 +73,14 @@ def itunes_find(title: str, artist: str) -> Optional[dict]:
 
 
 async def guesses_to_songs(guesses: list) -> list:
+    try:
+        from backend.songs import find_track
+    except ModuleNotFoundError:
+        from songs import find_track
     songs = []
     for g in guesses:
-        s = await run_in_threadpool(itunes_find, g.get("title", ""), g.get("artist", ""))
-        if s and s["video_id"] not in {x["video_id"] for x in songs}:
+        s = await run_in_threadpool(find_track, g.get("title", ""), g.get("artist", ""))
+        if s and (s["artist"], s["title"]) not in {(x["artist"], x["title"]) for x in songs}:
             songs.append(s)
     return songs
 
@@ -127,18 +131,18 @@ async def sync_track_lyrics(track_id: str, data: bytes, ext: str, lyrics: str):
 # ---------- Search ----------
 @features_router.get("/search")
 async def search(q: str = Query(..., min_length=1, max_length=120), profile: dict = Depends(require_completed)):
-    def load():
-        try:
-            return youtube_search_many(f"{q} official music video", 18)
-        except Exception:
-            return []
-    songs = await run_in_threadpool(load)
+    try:
+        from backend.songs import deezer, track_out
+    except ModuleNotFoundError:
+        from songs import deezer, track_out
+    songs = [track_out(t) for t in (await run_in_threadpool(deezer, "/search", {"q": q, "limit": 18})).get("data") or []]
+    artists = [{"name": a["name"], "picture": a.get("picture_xl", "")} for a in (await run_in_threadpool(deezer, "/search/artist", {"q": q, "limit": 6})).get("data") or []]
     rx = re.compile(re.escape(q), re.I)
     releases = await db.tracks.find({"is_deleted": False, "$or": [{"title": rx}, {"artist_name": rx}, {"lyrics": rx}]},
                                     {"_id": 0, "id": 1, "title": 1, "artist_name": 1, "location": 1, "cover_path": 1}).to_list(10)
     for r in releases:
         r["has_cover"] = bool(r.pop("cover_path", None))
-    return {"songs": songs, "releases": releases}
+    return {"songs": songs, "artists": artists, "releases": releases}
 
 
 class LyricsQuery(BaseModel):
@@ -169,7 +173,7 @@ async def search_hum(audio: UploadFile = File(...), profile: dict = Depends(requ
 # ---------- Likes, playlists, visits, my comments ----------
 class Item(BaseModel):
     kind: Literal["track", "song", "video"]
-    ref_id: str = Field(min_length=1, max_length=60)
+    ref_id: str = Field(min_length=1, max_length=300)
     title: str = Field(max_length=200)
     artist: str = Field("", max_length=200)
     artwork: str = Field("", max_length=500)
