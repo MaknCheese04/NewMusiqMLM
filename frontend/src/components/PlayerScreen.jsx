@@ -1,26 +1,23 @@
 import { Outlet } from "react-router-dom"
 import Sidebar from "./Sidebar"
-import PlayerBar from "./PlayerBar"
-import BrowseBar from "./BrowseBar"
-import { PlayerProvider, usePlayer } from "@/lib/player"
+import { PlayerProvider } from "@/lib/player"
 import { LibraryProvider } from "@/lib/library"
 import { RegionProvider } from "@/lib/region"
-import VideoDock from "./VideoDock"
+import { SlotProvider } from "@/lib/slot"
 
 function Shell() {
-  const player = usePlayer()
   return (
     <main className="player-page" data-testid="player-page">
       <Sidebar />
       <section className="now-playing">
         <Outlet />
-        <VideoDock />
-        {player.listener || player.track ? <PlayerBar /> : <BrowseBar />}
       </section>
     </main>
   )
 }
 
 export default function PlayerScreen() {
-  return <PlayerProvider><LibraryProvider><RegionProvider><Shell /></RegionProvider></LibraryProvider></PlayerProvider>
+  return (
+    <PlayerProvider><LibraryProvider><RegionProvider><SlotProvider><Shell /></SlotProvider></RegionProvider></LibraryProvider></PlayerProvider>
+  )
 }

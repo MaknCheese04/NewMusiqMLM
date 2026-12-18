@@ -26,6 +26,7 @@ try:
     from backend.weekly import weekly_router
     from backend.login import login_router
     from backend.messages import messages_router
+    from backend.songs import songs_router
 except ModuleNotFoundError:
     from deps import PLANS, client, db, plan_level, require_level
     from clerk_auth import clerk_router, require_user
@@ -38,6 +39,7 @@ except ModuleNotFoundError:
     from weekly import weekly_router
     from login import login_router
     from messages import messages_router
+    from songs import songs_router
 
 logger = logging.getLogger("newmusiq")
 logging.basicConfig(level=logging.INFO)
@@ -84,6 +86,8 @@ class Comment(BaseModel):
 class CommentIn(BaseModel):
     message: str = Field(min_length=1, max_length=600)
     parent_id: Optional[str] = Field(default=None, max_length=64)
+    song_key: str = Field(default=TRACK_KEY, max_length=300)
+    song_title: str = Field(default="", max_length=200)
 
 
 def profile_out(doc: Optional[dict], user_id: str) -> Profile:
@@ -218,8 +222,8 @@ async def get_my_photo(user: dict = Depends(require_user)):
 
 
 @api_router.get("/comments", response_model=list[Comment])
-async def list_comments(profile: dict = Depends(require_level(2))):
-    query = {"track_key": TRACK_KEY, "$or": [{"status": "approved"}, {"user_id": profile["user_id"], "status": "pending"}]}
+async def list_comments(song: str = Query(default=TRACK_KEY, max_length=300), profile: dict = Depends(require_level(2))):
+    query = {"track_key": song, "$or": [{"status": "approved"}, {"user_id": profile["user_id"], "status": "pending"}]}
     docs = await db.comments.find(query, {"_id": 0}).sort("created_at", -1).to_list(20)
     return [comment_out(d) for d in docs]
 
@@ -232,7 +236,7 @@ async def create_comment(body: CommentIn, profile: dict = Depends(require_level(
     doc = {
         "id": str(uuid.uuid4()), "user_id": profile["user_id"],
         "display_name": profile.get("username") or profile.get("display_name") or "Listener",
-        "message": message, "track_key": TRACK_KEY, "status": "pending", "created_at": now_iso(),
+        "message": message, "track_key": body.song_key, "song_title": body.song_title, "status": "pending", "created_at": now_iso(),
     }
     if body.parent_id:
         parent = await db.comments.find_one({"id": body.parent_id, "status": "approved"}, {"_id": 0, "user_id": 1, "display_name": 1})
@@ -287,6 +291,7 @@ app.include_router(payments_router)
 app.include_router(clerk_router)
 app.include_router(login_router)
 app.include_router(messages_router)
+app.include_router(songs_router)
 
 app.add_middleware(
     CORSMiddleware,

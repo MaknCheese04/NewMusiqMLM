@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
-import Screen from "./Screen"
 import { Comments, Users } from "../AdminPage"
-import { useApi, useProfile } from "@/lib/profile"
+import { useApi } from "@/lib/profile"
 
 const TABS = ["Comments", "Feedback", "Subscriptions", "Content", "People"]
 
@@ -79,17 +78,15 @@ function Content() {
   )
 }
 
-export default function AdminScreen() {
-  const { role } = useProfile()
+export function AdminPanel() {
   const [tab, setTab] = useState("Comments")
-  if (role !== "admin") return <Screen kicker="Admin" title="Admin" testId="admin-screen"><p className="rp-muted" data-testid="admin-denied">You don't have admin access.</p></Screen>
   const Panel = { Comments, Feedback, Subscriptions, Content, People: Users }[tab]
   return (
-    <Screen kicker="Manage NewMusiq" title="Admin" testId="admin-screen">
+    <div data-testid="admin-screen">
       <div className="search-modes">
         {TABS.map((t) => <button key={t} type="button" className={tab === t ? "active" : ""} onClick={() => setTab(t)} data-testid={`admin-section-${t.toLowerCase()}`}>{t}</button>)}
       </div>
       <Panel />
-    </Screen>
+    </div>
   )
 }

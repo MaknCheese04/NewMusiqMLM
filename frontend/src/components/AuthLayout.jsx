@@ -16,7 +16,7 @@ export default function AuthLayout({ mode = "login", title, backTo, aside, foote
           </button>
         )}
         <div className="login-shell">
-          <Link className="wordmark" to="/" aria-label="NewMusiq home" data-testid="auth-wordmark">NewMusiq</Link>
+          <Link className="wordmark nm-logo-link" to="/" aria-label="NewMusiq home" data-testid="auth-wordmark"><span className="nm-logo" aria-hidden="true" /></Link>
           <div className="form-block">
             <p className="eyebrow">Your music home</p>
             {title && <h1 data-testid="auth-title">{title}</h1>}
