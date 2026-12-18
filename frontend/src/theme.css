@@ -1,7 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Poller+One&display=swap");
 
 /* ---------- NewMusiq brand theme (SemiFinal design) ---------- */
-@font-face { font-family: "Rocketeers"; src: local("Rocketeers"); font-display: swap; }
+@font-face { font-family: "Rocketeers"; src: url("https://customer-assets-7cd3h4nn.emergentagent.net/job_plug-fax-clone/artifacts/6d2acd423668405c_RocketeersDEMO.otf") format("opentype"); font-display: swap; unicode-range: U+0000-002F, U+003A-003F, U+0041-FFFF; }
+@font-face { font-family: "LTC Broadway"; src: url("https://customer-assets-7cd3h4nn.emergentagent.net/job_plug-fax-clone/artifacts/92612b605419fa9f_LTC%20Broadway%20W00%20Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Broadway Engraved"; src: url("https://customer-assets-7cd3h4nn.emergentagent.net/job_plug-fax-clone/artifacts/ceb2f38f3d44e472_BROEN.ttf") format("truetype"); font-display: swap; }
 
 :root {
   --nm-ink: #0f0d14;
@@ -14,8 +16,8 @@
   --nm-navy: #0a0f82;
   --nm-gold: linear-gradient(90deg, #c8702a 0%, #e2c34a 28%, #ecdb9c 50%, #e2c34a 72%, #c8702a 100%);
   --nm-ui: "Rocketeers", "Yanone Kaffeesatz", sans-serif;
-  --nm-display: "Poller One", "Yanone Kaffeesatz", serif;
-  --nm-engraved: "Poller One", serif;
+  --nm-display: "LTC Broadway", "Poller One", serif;
+  --nm-engraved: "Broadway Engraved", "LTC Broadway", serif;
 }
 
 .tone-teal { background: var(--nm-teal) !important; }
@@ -246,7 +248,7 @@
 .pane-purple { background: var(--nm-purple); }
 .pane-ink { background: var(--nm-ink); --line: rgb(10 15 130 / 95%); }
 .pane-ink-purple { background: var(--nm-ink); --line: rgb(82 28 82 / 95%); }
-.pane-navy-deep { background: #070b5c; --line: rgb(10 15 130 / 90%); }
+.pane-navy-deep { background: var(--nm-teal); --line: rgb(6 92 112 / 55%); }
 .pane-teal-deep { background: #0a4352; --line: rgb(10 159 188 / 28%); }
 .pane-deco { position: absolute; inset: 0; pointer-events: none; }
 .pane-deco::before, .pane-deco::after { position: absolute; inset: 0; content: ""; }
@@ -388,11 +390,11 @@ a.song-artist:hover { color: var(--nm-yellow); }
 .nm-signin-forgot, .login-page .text-link { color: var(--nm-yellow); }
 .login-page input:where(:not([class*="cl-"])) { color: var(--nm-cream); background: #1d1a26; border-color: rgb(232 226 200 / 45%); }
 .login-page button:where(:not([class*="cl-"])):not(.nm-social):not(.text-link):not(.nm-pw-eye):not(.account-back) { color: var(--nm-ink); background: var(--nm-gold); }
-.brand-panel {
-  background:
-    repeating-conic-gradient(from 200deg at 91% 3%, transparent 0 10.5deg, rgb(0 0 0 / 22%) 10.5deg 11.2deg),
-    var(--nm-purple);
-}
+.login-page, .login-panel, .brand-panel { background: var(--nm-ink) !important; }
+.brand-panel::before, .brand-panel::after { display: none !important; }
+.nm-clef { display: block; width: min(300px, 60%); aspect-ratio: 78 / 170;
+  background: url("https://customer-assets-7cd3h4nn.emergentagent.net/job_plug-fax-clone/artifacts/4d81e3b7e08a77b3_BrandingNM.png") no-repeat;
+  background-size: 1938% auto; background-position: 50.5% 71.3%; animation: nm-fade 600ms ease; }
 .brand-panel > p { color: var(--nm-yellow); font-family: var(--nm-display); }
 .nm-logo-link::after { display: none; }
 
@@ -408,3 +410,8 @@ a.song-artist:hover { color: var(--nm-yellow); }
   .side-tone-navy .side-middle { background: var(--nm-navy); }
   .side-tone-purple .side-middle { background: #3a1240; }
 }
+.pane-navy-deep .set-row strong, .pane-navy-deep .set-row span { color: var(--nm-ink); }
+.pane-navy-deep .pane-h.yellow { color: var(--nm-ink); }
+.pane-navy-deep .admin-card, .pane-navy-deep .account-card, .pane-navy-deep .set-group > div:not(.set-row) { color: var(--nm-cream); }
+.pane [data-testid="studio-analytics"] .section-head { padding-right: 90px; }
+.nm-logo, .nm-clef { mix-blend-mode: lighten; }

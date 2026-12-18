@@ -47,7 +47,7 @@ export function useCover(title, artist, initial = "") {
     if (covers.has(key)) return setCover(covers.get(key))
     let alive = true
     api(`/songs/cover?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(artist || "")}`).then((r) => r.json())
-      .then((d) => { covers.set(key, d.cover); if (alive) setCover(d.cover) }).catch(() => {})
+      .then((d) => { if (d.cover) covers.set(key, d.cover); if (alive) setCover(d.cover) }).catch(() => {})
     return () => { alive = false }
   }, [api, key, title, artist, initial])
   return cover

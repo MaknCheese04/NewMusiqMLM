@@ -103,3 +103,11 @@ User choices: real accounts (sign up / log in), land on the existing home page a
 - Private messages (backend/messages.py, Pro+): /api/messages/threads|users|with/{username}|unread, /api/me/comment-replies, /api/users/{u}/photo. Comments support parent_id replies.
 - weekly.py: returns 503 "Building..." after 40s while generation continues in background; stale lists served while refreshing.
 - Open findings (iteration_3): region video does not pause the demo release player; messages input cramped/Send full width; mobile keeps scroll on route change; globe stays zoomed after Back to worldwide; require_level does not check profile completed; users can reply to own comments.
+
+## 2026-12 v2 panel designs
+- Shell = Sidebar (profile, side-middle portal slot via lib/slot.jsx SideSlot, 3 icons: Messages/Studio/Settings) + right Pane (Pane.jsx deco rays + X). Screen.jsx = SideSlot title + side content + Pane.
+- Routes: / (globe + LocationPanel), /song?title&artist[&track], /artist?name, /playlist/:id (liked, <id>, view via location.state.list), /profile, /messages, /settings (Account/Subscription/Admin/Sign out; AdminPanel embedded), /studio, /studio/upload, /search. Contact + /admin routes removed; video dock, player bar, YouTube embeds removed.
+- Song page: Deezer 30s preview (backend/songs.py info/cover/rate/search/artist), ratings avg+mine (song_ratings), "Listen On" links (YouTube, Spotify, Pandora, Amazon, Tidal, SoundCloud, Deezer), per-song comments (comments.track_key = song key).
+- Fonts (public assets): LTC Broadway (display), Broadway Engraved (location titles), Rocketeers (UI; digits+@ fall back to Yanone Kaffeesatz via unicode-range). Logo + clef sprites from BrandingNM.png public URL.
+- Login: all near-black (#0f0d14), clef-globe logo replaces NM animation. Settings pane = electric blue #0a9fbc.
+- Open (iteration_4): artist circles use song covers not artist photos; Top Artists names below fold on short screens; Messages upgrade card under X; search URL not updated on new query; "1 songs" plural + tiny remove x; uploaded tracks get external Listen-On links.

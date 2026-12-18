@@ -86,7 +86,7 @@ export default function SongPage() {
     return () => url && URL.revokeObjectURL(url)
   }, [api, trackId])
   const { stop } = player
-  useEffect(() => () => stop(), [stop])
+  useEffect(() => () => stop(), [stop, song.title, song.artist])
 
   const rate = async (stars) => {
     const r = await (await api("/songs/rate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...song, stars }) })).json()

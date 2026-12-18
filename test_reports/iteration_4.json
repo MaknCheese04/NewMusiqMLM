@@ -1,0 +1,53 @@
+{
+  "summary": "Full re-test of the restructured NewMusiq UI (two-panel layout) plus the new Deezer-backed songs API. Backend: 13/13 new pytest cases pass (songs info/cover/rate/search/artist, full /api/search, per-song comments, playlist song items, admin). Frontend at desktop and mobile: sign-in branding, home location panel with Deezer covers, globe search (places/artists/songs/see-all), song page (30s Deezer preview plays and pauses, 7 Listen On links open in a new tab, rating with average and your own score that survives a reload, per-song comments, X close stops audio), artist page, playlists (view/genre/user/liked, add/remove/delete, like), profile and new-playlist modal, messages (Pro send, replies tab, user search, upgrade card for Standard), settings (account/subscription/admin with all 5 sections), studio and upload, search, /admin and /contact redirect to /, and mobile with no horizontal overflow. Main functional bug: prev/next on the song page leaves the previous song's preview playing. The rest are minor UI and design issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "songs.py deezer()", "issue": "Every JSON reply is cached for 30 min, including Deezer error replies like {\"error\":{\"code\":4,\"message\":\"Quota limit exceeded\"}}. A burst of cover lookups (a home page fires about 10 at once, the playlist view about 15) can hit Deezer's rate limit (about 50 requests per 5 s), and those songs then show no cover for 30 min. The frontend useCover Map also keeps the empty cover for the whole session. In one playlist/view load, Espresso and Water showed plain teal squares even though /api/songs/cover returns their covers when called on its own. Fix: do not cache replies that contain 'error' or have empty data, and maybe retry once."},
+      {"endpoint": "GET /api/tracks/{id}/cover", "issue": "Returns 404 for releases without a cover (expected), but SongPage requests it on every studio release page, twice per load, and logs console errors. The frontend should only request it when has_cover is true."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SongPage Controls prev/next", "issue": "Play song A from a list and press next (or prev): the URL and UI switch to song B, but song A's preview keeps playing (release-audio paused=false after next). B's play button shows 'Play' while A is still heard. This happens because SongPage does not unmount between songs on the same route, so the stop() cleanup never runs. Fix: stop the audio (or start B's preview) inside step() or when title/artist change.", "selector": "[data-testid=song-next], [data-testid=song-prev]", "priority": "MEDIUM"},
+      {"component": "Studio Analytics header", "issue": "The Week/Month/Year range pills overlap the pane-close X (studio-range-year at 1761-1824px x 82-120px, pane-close at 1774-1830px x 56-112px).", "selector": "[data-testid=studio-range-year], [data-testid=pane-close]", "priority": "MEDIUM"},
+      {"component": "Messages upgrade card (Standard plan)", "issue": "The X close button sits inside the top-right corner of the messages-upgrade card.", "selector": "[data-testid=messages-upgrade]", "priority": "LOW"},
+      {"component": "SearchScreen", "issue": "Typing a new query in search-input and pressing Enter updates the results (coldplay), but the URL stays at ?q=adele, so reload and back lose the query.", "selector": "[data-testid=search-input]", "priority": "LOW"},
+      {"component": "Playlist page", "issue": "'1 songs' pluralization. The playlist-remove-song '×' button is very small (about 8px) and hard to find or tap.", "selector": "[data-testid=playlist-remove-song]", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Studio release -> song page", "issue": "Your own uploaded tracks also get the 'Listen On' links (YouTube, Spotify and others search for 'Lantern Light alexmorgan'), which mostly won't exist on those sites. If the track has no cover, SongPage falls back to a Deezer lookup, which could show an unrelated cover.", "affected_selectors": ["[data-testid=song-links]"]}
+    ],
+    "design_issues": [
+      {"screen": "Home location panel (1920x1080)", "issues": ["Top Artists tiles show the artist's top-song album cover (for example Brenda Lee shows the 'Christmas Cookies' compilation and ROSÉ shows the APT. cover), not an artist photo. Deezer artist pictures are available via /api/songs/artist.", "Artist names under the round tiles are below the fold of side-middle (scrollHeight 895 vs clientHeight 838), so you have to scroll to see them."]},
+      {"screen": "Song page left panel", "issues": ["The song title (song-title) is the same size as or smaller than the artist line, which makes it weak as the main heading."]},
+      {"screen": "Song comments pane", "issues": ["Comment text, the 'PENDING REVIEW' badge and the status text are very small on desktop. The placeholder reads 'Add your feedback…' where a song comment prompt would fit better."]},
+      {"screen": "Messages conversation", "issues": ["The messages-input pill is very thin (about 16px tall) while the Send button below it is a large full-width gradient bar, so the two look unbalanced. On mobile, tapping a thread does not scroll to the conversation, and the input is off-screen."]},
+      {"screen": "Admin > Feedback", "issues": ["The section is still titled 'CONTACT US MESSAGES' even though Contact Us was removed.", "The admin comment rows don't show which song each comment belongs to (song_title is stored but not shown)."]},
+      {"screen": "Mobile settings (390x844)", "issues": ["A thin cream strip from the background shows between the end of the pane and the fixed bottom bar when scrolled to the bottom."]},
+      {"screen": "Sign-in", "issues": ["The logo image has a slightly lighter rectangular background than the page, so a visible box shows around the wordmark."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter8_songs_restructure.py", "/app/test_reports/pytest/iter8.xml"],
+  "action_items": [
+    "Stop the current preview, or switch to the new song's preview, when song-prev or song-next changes the song (SongPage stays mounted, so the unmount cleanup never runs)",
+    "Move the studio range pills away from pane-close (and give the messages-upgrade card space for the X)",
+    "Don't cache Deezer error or empty replies in songs.deezer(), and don't keep empty covers permanently in the frontend useCover Map",
+    "Only request /api/tracks/{id}/cover when the release has a cover",
+    "Sync the search-input query to the URL (?q=)",
+    "Use artist pictures for Top Artists tiles; make the song title more prominent; enlarge the comment text and the messages input; rename 'Contact Us messages'; show song_title in admin comments; fix '1 songs'"
+  ],
+  "critical_code_review_comments": [
+    "songs.py: the _cache dict has no size limit and grows with every unique query (memory slowly grows over time); use an LRU or capped cache",
+    "songs.py find_track: when artist is empty, the query becomes artist:\"\" track:\"x\"; it works via the fallback but costs an extra Deezer call",
+    "SongPage: the '/tracks/{id}/cover' blob fetch doesn't check r.ok, so a 404 JSON body could be turned into an object URL and shown as a broken image",
+    "features.py imports youtube_search_many (weekly) even though videos were removed; check for dead YouTube code paths"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter8_songs_restructure.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "~90% (core flows all work; 1 functional bug (audio continues on prev/next), plus minor layout overlaps)"},
+  "test_credentials": "alexmorgan / Test-pass-12345! (Artist plan + admin) via the username form; newbie via ticket (scripts/clerk_test_user.py). newbie was temporarily set to standard and then restored to pro.",
+  "seed_data_creation": "None kept. I deleted everything I created by its filter or id: 3 TEST ratings plus alex's Blinding Lights rating, 2 TEST comments, 1 TEST message, and the TEST_iter8 playlists (created and deleted). The like on Blinding Lights was toggled back off.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login headless via the /sign-in username form (alexmorgan). Song page queue comes from location state (prev/next are disabled when the page is opened directly). Retest: audio stops or switches on song-next/prev; studio-range pills vs pane-close; Deezer error caching; search URL sync. Pre-existing thread alexmorgan<->newbie 'Hey! Loved your playlist' must remain."
+}

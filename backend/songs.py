@@ -32,9 +32,13 @@ def deezer(path: str, params: dict):
         return hit[1]
     try:
         data = requests.get(f"https://api.deezer.com{path}", params=params, timeout=8).json()
+        if "error" in data:
+            time.sleep(1)
+            data = requests.get(f"https://api.deezer.com{path}", params=params, timeout=8).json()
     except (requests.RequestException, ValueError):
         return {}
-    _cache[key] = (time.time() + TTL, data)
+    if "error" not in data:
+        _cache[key] = (time.time() + TTL, data)
     return data
 
 

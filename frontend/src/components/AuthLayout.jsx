@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "react-router-dom"
-import GlobeMark from "./GlobeMark"
 
 export default function AuthLayout({ mode = "login", title, backTo, aside, footer, children }) {
   const navigate = useNavigate()
@@ -28,7 +27,7 @@ export default function AuthLayout({ mode = "login", title, backTo, aside, foote
       <section className={`brand-panel ${aside ? "plans-panel" : ""}`} aria-label={aside ? "Subscription plans" : "Explore the world through music"}>
         {aside || (
           <>
-            <GlobeMark />
+            <span className="nm-clef" role="img" aria-label="NewMusiq treble clef globe logo" data-testid="auth-clef-logo" />
             <p>Explore the World Through Music</p>
           </>
         )}
